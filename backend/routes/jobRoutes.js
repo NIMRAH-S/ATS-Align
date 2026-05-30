@@ -1,6 +1,6 @@
 import express from 'express';
-import { getJobs, createJob, updateJob, deleteJob } from '../controllers/jobController.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { getJobs, createJob, updateJob, deleteJob } from '../backend/config/controllers/jobController.js';
+import { protect } from '../backend/config/middleware/authMiddleware.js';
 
 const router = express.Router();
 

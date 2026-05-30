@@ -4,13 +4,13 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import process from "process";
-import { connectDB } from "./config/db.js";
+import { connectDB } from "./backend/config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
-import { verifyEmailTransport } from "./config/mailer.js";
+import { verifyEmailTransport } from "./backend/config/mailer.js";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);

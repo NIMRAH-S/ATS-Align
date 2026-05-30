@@ -1,6 +1,6 @@
-import AIHistory from '../models/AIHistory.js';
-import User from '../models/User.js';
-import Resume from '../models/Resume.js';
+import AIHistory from '../../models/AIHistory.js';
+import User from '../../models/User.js';
+import Resume from '../../models/Resume.js';
 import { GoogleGenAI } from '@google/genai';
 
 const isQuotaError = (err) => {

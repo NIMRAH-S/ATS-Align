@@ -9,8 +9,8 @@ import {
   resetPassword,
   verifyEmail,
   resendVerificationEmail,
-} from '../controllers/authController.js';
-import { protect } from '../middleware/authMiddleware.js';
+} from '../backend/config/controllers/authController.js';
+import { protect } from '../backend/config/middleware/authMiddleware.js';
 
 const router = express.Router();
 

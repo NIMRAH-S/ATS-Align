@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import JobApplication from '../models/JobApplication.js';
-import Resume from '../models/Resume.js';
-import User from '../models/User.js';
+import JobApplication from '../backend/models/JobApplication.js';
+import Resume from '../backend/models/Resume.js';
+import User from '../backend/models/User.js';
 
 dotenv.config({ path: '.env' });
 

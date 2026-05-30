@@ -1,6 +1,6 @@
 import "../loadEnv.js";
-import { connectDB } from "../config/db.js";
-import User from "../models/User.js";
+import { connectDB } from "../backend/config/db.js";
+import User from "../backend/models/User.js";
 
 async function checkAdminUser() {
   await connectDB();
