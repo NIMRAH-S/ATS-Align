@@ -82,6 +82,34 @@ export const restrictUser = async (req, res) => {
   }
 };
 
+// @desc    Delete a user and cleanup related activity
+// @route   DELETE /api/admin/users/:id
+// @access  Private/Admin
+export const deleteUser = async (req, res) => {
+  try {
+    const userId = req.params.id;
+
+    if (req.user.id === userId) {
+      return res.status(400).json({ message: 'You cannot delete your own admin account' });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    await Promise.all([
+      User.findByIdAndDelete(userId),
+      Resume.deleteMany({ userId }),
+      JobApplication.deleteMany({ userId }),
+    ]);
+
+    res.json({ message: 'User deleted successfully and related activity removed' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // @desc    Unrestrict a user
 // @route   PUT /api/admin/users/:id/unrestrict
 // @access  Private/Admin

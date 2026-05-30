@@ -11,18 +11,72 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [passwordCriteria, setPasswordCriteria] = useState({
+    length: false,
+    cases: false,
+    number: false,
+    special: false,
+  });
   const [loading, setLoading] = useState(false);
   const [errorShake, setErrorShake] = useState(false);
   const { register, googleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const calculateStrength = (pass: string) => {
-    let strength = 0;
-    if (pass.length >= 8) strength += 1;
-    if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) strength += 1;
-    if (/[0-9]/.test(pass)) strength += 1;
-    if (/[^A-Za-z0-9]/.test(pass)) strength += 1;
+    const criteria = {
+      length: pass.length >= 8,
+      cases: /[A-Z]/.test(pass) && /[a-z]/.test(pass),
+      number: /[0-9]/.test(pass),
+      special: /[^A-Za-z0-9]/.test(pass),
+    };
+
+    setPasswordCriteria(criteria);
+
+    const strength = Object.values(criteria).reduce((total, ok) => total + (ok ? 1 : 0), 0);
     return Math.min(strength, 4);
+  };
+
+  const getPasswordLabel = (score: number) => {
+    switch (score) {
+      case 0:
+        return 'Very Weak';
+      case 1:
+        return 'Weak';
+      case 2:
+        return 'Fair';
+      case 3:
+        return 'Good';
+      case 4:
+        return 'Strong';
+      default:
+        return 'Very Weak';
+    }
+  };
+
+  const getPasswordHint = () => {
+    if (passwordCriteria.length && passwordCriteria.cases && passwordCriteria.number && passwordCriteria.special) {
+      return 'Your password is strong. Great work.';
+    }
+
+    const missing = [];
+    if (!passwordCriteria.length) missing.push('use at least 8 characters');
+    if (!passwordCriteria.cases) missing.push('include both uppercase and lowercase letters');
+    if (!passwordCriteria.number) missing.push('add a number');
+    if (!passwordCriteria.special) missing.push('add a special character');
+
+    if (passwordStrength <= 1) {
+      return `Try to ${missing.join(', ')}.`;
+    }
+
+    if (passwordStrength === 2) {
+      return `Good start. To reach Good/Strong, ${missing.join(', ')}.`;
+    }
+
+    if (passwordStrength === 3) {
+      return `Almost there. ${missing.join(', ')}.`;
+    }
+
+    return 'Keep going to make your password even more secure.';
   };
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,7 +91,11 @@ export default function RegisterPage() {
     const success = await register(name, email, password);
     setLoading(false);
     if (success) {
-      navigate('/login');
+      navigate('/login', {
+        state: {
+          message: 'A verification email has been sent. Please check your inbox and click the link to verify your account.',
+        },
+      });
     } else {
       setErrorShake(true);
       setTimeout(() => setErrorShake(false), 500);
@@ -138,8 +196,24 @@ export default function RegisterPage() {
                       <div className={`h-full flex-1 transition-all duration-300 ${passwordStrength >= 3 ? (passwordStrength < 4 ? 'bg-blue-500' : 'bg-green-500') : 'bg-transparent'}`} />
                       <div className={`h-full flex-1 transition-all duration-300 ${passwordStrength >= 4 ? 'bg-green-500' : 'bg-transparent'}`} />
                     </div>
-                    <div className="text-xs mt-1 text-right text-gray-400">
-                      {passwordStrength === 0 ? 'Very Weak' : passwordStrength === 1 ? 'Weak' : passwordStrength === 2 ? 'Fair' : passwordStrength === 3 ? 'Good' : 'Strong'}
+                    <div className="mt-2 flex items-center justify-between text-xs text-gray-400">
+                      <span>{getPasswordLabel(passwordStrength)}</span>
+                      <span>{getPasswordHint()}</span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-2 text-xs">
+                      <div className={`rounded-2xl px-3 py-2 ${passwordCriteria.length ? 'bg-green-500/10 text-green-200' : 'bg-red-500/10 text-red-200'}`}>
+                        {passwordCriteria.length ? '✓' : '✗'} Use at least 8 characters
+                      </div>
+                      <div className={`rounded-2xl px-3 py-2 ${passwordCriteria.cases ? 'bg-green-500/10 text-green-200' : 'bg-red-500/10 text-red-200'}`}>
+                        {passwordCriteria.cases ? '✓' : '✗'} Include both uppercase and lowercase letters
+                      </div>
+                      <div className={`rounded-2xl px-3 py-2 ${passwordCriteria.number ? 'bg-green-500/10 text-green-200' : 'bg-red-500/10 text-red-200'}`}>
+                        {passwordCriteria.number ? '✓' : '✗'} Add at least one number
+                      </div>
+                      <div className={`rounded-2xl px-3 py-2 ${passwordCriteria.special ? 'bg-green-500/10 text-green-200' : 'bg-red-500/10 text-red-200'}`}>
+                        {passwordCriteria.special ? '✓' : '✗'} Add at least one symbol (e.g. !@#$%)
+                      </div>
                     </div>
                   </div>
                 )}

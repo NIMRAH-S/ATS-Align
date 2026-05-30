@@ -111,6 +111,9 @@ export default function ResumeBuilder() {
   }, [title, personalInfo, summary, experience, education, skills, projects, certifications, hasHydrated, resumeId, navigate]);
 
   const handleTailorResume = async () => {
+    if (!resumeId) {
+      return toast.error('Please save the resume first before tailoring it.');
+    }
     if (!tailorJobDescription || tailorJobDescription.trim().length < 20) {
       return toast.error('Please paste a complete job description');
     }
@@ -127,8 +130,9 @@ export default function ResumeBuilder() {
       
       toast.success('Resume tailored successfully!');
       setIsTailorModalOpen(false);
-    } catch (error) {
-      toast.error('Failed to tailor resume');
+    } catch (error: any) {
+      const message = error.response?.data?.message || error.message || 'Failed to tailor resume';
+      toast.error(message);
     } finally {
       setIsTailoring(false);
     }
@@ -470,7 +474,7 @@ export default function ResumeBuilder() {
                 />
                 <button 
                   onClick={handleTailorResume}
-                  disabled={isTailoring || !tailorJobDescription}
+                  disabled={isTailoring || !tailorJobDescription || !resumeId}
                   className="w-full py-3 bg-gradient-to-r from-[#f59e0b] to-[#d97706] hover:shadow-[0_0_20px_rgba(245,158,11,0.5)] text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isTailoring ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}

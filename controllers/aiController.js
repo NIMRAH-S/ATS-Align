@@ -3,6 +3,26 @@ import User from '../models/User.js';
 import Resume from '../models/Resume.js';
 import { GoogleGenAI } from '@google/genai';
 
+const isQuotaError = (err) => {
+  try {
+    const msg = (err && (err.message || err.toString() || '')) + '';
+    if (err && err.code === 429) return true;
+    if (err && err.response && err.response.data && err.response.data.status === 'RESOURCE_EXHAUSTED') return true;
+    if (/quota|rate limit|RESOURCE_EXHAUSTED|exceeded/i.test(msg)) return true;
+  } catch (e) {}
+  return false;
+};
+
+const isAuthError = (err) => {
+  try {
+    const msg = (err && (err.message || err.toString() || '')) + '';
+    if (err && err.code === 400) return /API key not valid|API key/i.test(msg);
+    if (err && err.response && err.response.data && err.response.data.error && /API key not valid/i.test(err.response.data.error.message || '')) return true;
+    if (/API key not valid|Invalid API key|AUTH/i.test(msg)) return true;
+  } catch (e) {}
+  return false;
+};
+
 // @desc    Save AI history
 // @route   POST /api/ai/history
 // @access  Private
@@ -114,6 +134,14 @@ Output ONLY the text of the cover letter.`;
     res.json({ coverLetter: response.text });
   } catch (error) {
     console.error('Cover letter generation error:', error);
+    if (isQuotaError(error)) {
+      const retryAfter = error.response?.headers?.['retry-after'] || null;
+      if (retryAfter) res.set('Retry-After', String(retryAfter));
+      return res.status(503).json({ message: 'AI quota exhausted. Please try again later.' });
+    }
+    if (isAuthError(error)) {
+      return res.status(500).json({ message: 'AI service authentication failed. Check GEMINI_API_KEY and billing.' });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -181,6 +209,14 @@ Output ONLY the raw JSON object, without markdown formatting like \`\`\`json.`;
     res.json(result);
   } catch (error) {
     console.error('ATS score generation error:', error);
+    if (isQuotaError(error)) {
+      const retryAfter = error.response?.headers?.['retry-after'] || null;
+      if (retryAfter) res.set('Retry-After', String(retryAfter));
+      return res.status(503).json({ message: 'AI quota exhausted. Please try again later.' });
+    }
+    if (isAuthError(error)) {
+      return res.status(500).json({ message: 'AI service authentication failed. Check GEMINI_API_KEY and billing.' });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -251,6 +287,14 @@ Output ONLY the raw JSON object, without markdown formatting like \`\`\`json.`;
     res.json(result);
   } catch (error) {
     console.error('Tailor resume generation error:', error);
+    if (isQuotaError(error)) {
+      const retryAfter = error.response?.headers?.['retry-after'] || null;
+      if (retryAfter) res.set('Retry-After', String(retryAfter));
+      return res.status(503).json({ message: 'AI quota exhausted. Please try again later.' });
+    }
+    if (isAuthError(error)) {
+      return res.status(500).json({ message: 'AI service authentication failed. Check GEMINI_API_KEY and billing.' });
+    }
     res.status(500).json({ message: error.message });
   }
 };

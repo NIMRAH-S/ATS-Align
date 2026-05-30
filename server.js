@@ -10,6 +10,7 @@ import resumeRoutes from "./routes/resumeRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import { verifyEmailTransport } from "./config/mailer.js";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -36,6 +37,14 @@ async function startServer() {
   app.use("/api/jobs", jobRoutes);
   app.use("/api/ai", aiRoutes);
   app.use("/api/admin", adminRoutes);
+
+  if (process.env.EMAIL_VERIFICATION_REQUIRED === 'true') {
+    const smtpReady = await verifyEmailTransport();
+    if (!smtpReady) {
+      console.error('ERROR: EMAIL_VERIFICATION_REQUIRED is set but SMTP is not configured or credentials are invalid. Fix SMTP settings before starting the app.');
+      process.exit(1);
+    }
+  }
 
   // Error handling middleware
   app.use((err, req, res, next) => {

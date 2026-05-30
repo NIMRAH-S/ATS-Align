@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
-import { sendEmail } from '../config/mailer.js';
+import { sendEmail, isEmailTransportConfigured } from '../config/mailer.js';
 
 console.log('GOOGLE_CLIENT_ID loaded:', !!process.env.GOOGLE_CLIENT_ID);
 
@@ -21,7 +21,7 @@ const createToken = () => crypto.randomBytes(32).toString('hex');
 
 const sendVerificationEmail = async (user, token) => {
   const verifyUrl = `${getAppBaseUrl()}/verify-email?token=${token}`;
-  await sendEmail({
+  return sendEmail({
     to: user.email,
     subject: 'Verify your email',
     html: `<p>Hi ${user.name || 'there'},</p><p>Please verify your email by clicking the link below:</p><p><a href="${verifyUrl}">${verifyUrl}</a></p><p>This link expires in 24 hours.</p>`,
@@ -57,17 +57,27 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'User already exists' });
     }
 
+    const emailVerificationEnabled = process.env.EMAIL_VERIFICATION_REQUIRED !== 'false';
+    const requiresVerification = emailVerificationEnabled;
+
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
-      isEmailVerified: false,
-      emailVerificationToken: createToken(),
-      emailVerificationExpires: Date.now() + 24 * 60 * 60 * 1000,
+      isEmailVerified: !requiresVerification,
+      emailVerificationToken: requiresVerification ? createToken() : undefined,
+      emailVerificationExpires: requiresVerification ? Date.now() + 24 * 60 * 60 * 1000 : undefined,
     });
 
     if (user) {
-      await sendVerificationEmail(user, user.emailVerificationToken);
+      if (requiresVerification) {
+        const emailSent = await sendVerificationEmail(user, user.emailVerificationToken);
+        if (!emailSent) {
+          await User.findByIdAndDelete(user._id);
+          return res.status(500).json({ message: 'Unable to send verification email. Please configure SMTP settings before registering.' });
+        }
+      }
+
       res.status(201).json({
         _id: user.id,
         name: user.name,
@@ -98,6 +108,7 @@ export const loginUser = async (req, res) => {
       if (!user.isEmailVerified) {
         return res.status(403).json({ message: 'Please verify your email before logging in.' });
       }
+
       if (user.isRestricted) {
         return res.status(403).json({ message: 'Your account has been restricted. Please contact support.' });
       }

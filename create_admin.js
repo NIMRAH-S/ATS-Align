@@ -11,8 +11,8 @@ const run = async () => {
       process.exit(1);
     }
     await mongoose.connect(process.env.MONGO_URI);
-    const email = 'nimrahshahid744@gmail.com';
-    const password = 'AIresume@2026!';
+    const email = process.env.ADMIN_EMAIL || 'nimrahshahid744@gmail.com';
+    const password = process.env.ADMIN_PASSWORD || 'AIresume@2026!';
     
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);

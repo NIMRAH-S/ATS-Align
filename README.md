@@ -59,7 +59,18 @@ ResumePilot is a state-of-the-art career management platform designed to help us
    JWT_SECRET="nimrah_super_secure_2026"
    GEMINI_API_KEY="your_gemini_api_key"
    GOOGLE_CLIENT_ID="623540221648-r4ac8s5kesafv8c2lj02n8f1071i7ski.apps.googleusercontent.com"
+   EMAIL_VERIFICATION_REQUIRED=true
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=your-email@gmail.com
+   SMTP_PASS=your-email-app-password
+   EMAIL_FROM="ATS Align <no-reply@yourdomain.com>"
    ```
+
+   > If you use Gmail, enable 2-step verification and create an App Password. Use that App Password for `SMTP_PASS`; do not use your normal Gmail password.
+   >
+   > For production, use a dedicated mail-sending service such as SendGrid, Mailgun, or SMTP2GO.
 
 4. **Initialize Admin Account (Optional):**
    ```bash

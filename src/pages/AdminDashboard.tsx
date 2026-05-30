@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Briefcase, FileText, TrendingUp, Shield, Activity, Settings, UserCheck, RefreshCw, X, Mail, Calendar, CreditCard, ShieldAlert } from 'lucide-react';
+import { Users, Briefcase, FileText, TrendingUp, Shield, Activity, Settings, UserCheck, RefreshCw, X, Mail, Calendar, CreditCard, ShieldAlert, Trash2 } from 'lucide-react';
 import api from '../api/axios';
 import { toast } from 'react-hot-toast';
 
@@ -39,13 +39,18 @@ export default function AdminDashboard() {
   }, []);
 
   const handleSettingsClick = (user: any) => {
-    setSelectedUser(user);
+    setSelectedUser({ ...user, _id: user._id || user.id });
     setIsModalOpen(true);
   };
 
+  const getSelectedUserId = () => selectedUser?._id || selectedUser?.id;
+
   const handleUpdatePlan = async (newPlan: string) => {
+    const userId = getSelectedUserId();
+    if (!userId) return toast.error('Unable to identify selected user.');
+
     try {
-      const res = await api.put(`/admin/users/${selectedUser._id}/plan`, { plan: newPlan });
+      const res = await api.put(`/admin/users/${userId}/plan`, { plan: newPlan });
       toast.success(`User updated to ${newPlan} plan`);
       setSelectedUser(res.data);
       fetchData(); // Refresh main list and stats
@@ -55,6 +60,9 @@ export default function AdminDashboard() {
   };
 
   const handleToggleRestriction = async () => {
+    const userId = getSelectedUserId();
+    if (!userId) return toast.error('Unable to identify selected user.');
+
     const isRestricted = selectedUser.isRestricted;
     const action = isRestricted ? 'unrestrict' : 'restrict';
     
@@ -63,13 +71,32 @@ export default function AdminDashboard() {
     }
     
     try {
-      const endpoint = `/admin/users/${selectedUser._id}/${action}`;
+      const endpoint = `/admin/users/${userId}/${action}`;
       const res = await api.put(endpoint);
       toast.success(`Account ${action}ed successfully`);
       setSelectedUser(res.data.user);
       fetchData(); // Refresh list
     } catch (error: any) {
       toast.error(`Failed to ${action} account: ` + (error.response?.data?.message || error.message));
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    const userId = getSelectedUserId();
+    if (!userId) return toast.error('Unable to identify selected user.');
+
+    if (!window.confirm(`Delete ${selectedUser.name}? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await api.delete(`/admin/users/${userId}`);
+      toast.success('User deleted successfully');
+      setIsModalOpen(false);
+      setSelectedUser(null);
+      fetchData();
+    } catch (error: any) {
+      toast.error('Failed to delete user: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -332,10 +359,10 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 pt-4">
+                  <div className="flex flex-col gap-3 pt-4">
                     <button 
                       onClick={handleToggleRestriction}
-                      className={`flex-1 py-3.5 rounded-2xl text-sm font-bold transition-all border flex items-center justify-center gap-2 ${
+                      className={`w-full py-3.5 rounded-2xl text-sm font-bold transition-all border flex items-center justify-center gap-2 ${
                         selectedUser.isRestricted 
                         ? 'bg-green-500/10 hover:bg-green-500/20 text-green-400 border-green-500/20' 
                         : 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border-red-500/20'
@@ -343,6 +370,13 @@ export default function AdminDashboard() {
                     >
                       {selectedUser.isRestricted ? <UserCheck size={18} /> : <ShieldAlert size={18} />}
                       {selectedUser.isRestricted ? 'Unrestrict Account' : 'Restrict Account'}
+                    </button>
+                    <button
+                      onClick={handleDeleteUser}
+                      className="w-full py-3.5 rounded-2xl text-sm font-bold text-white bg-red-500/15 hover:bg-red-500/25 border border-red-500/20 transition-all flex items-center justify-center gap-2"
+                    >
+                      <Trash2 size={18} />
+                      Delete User
                     </button>
                   </div>
                 </div>

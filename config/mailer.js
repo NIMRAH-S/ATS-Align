@@ -16,14 +16,29 @@ const createTransport = () => {
   });
 };
 
+export const isEmailTransportConfigured = () => Boolean(createTransport());
+
+export const verifyEmailTransport = async () => {
+  const transport = createTransport();
+  if (!transport) return false;
+  try {
+    await transport.verify();
+    return true;
+  } catch (error) {
+    console.error('SMTP transport verification failed:', error.message || error);
+    return false;
+  }
+};
+
 export const sendEmail = async ({ to, subject, html }) => {
   const from = process.env.EMAIL_FROM || process.env.SMTP_USER || 'no-reply@resumeapp.local';
   const transport = createTransport();
 
   if (!transport) {
     console.log('Email transport not configured. Email payload:', { to, subject, html });
-    return;
+    return false;
   }
 
   await transport.sendMail({ from, to, subject, html });
+  return true;
 };

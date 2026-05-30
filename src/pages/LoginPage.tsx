@@ -1,5 +1,5 @@
-import React, { useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useContext, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AuthContext } from '../context/AuthContext';
 import { GoogleLogin } from '@react-oauth/google';
@@ -11,16 +11,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorShake, setErrorShake] = useState(false);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const { login, googleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const success = await login(email, password);
+    const authUser = await login(email, password);
     setLoading(false);
-    if (success) {
-      navigate('/dashboard');
+    if (authUser) {
+      navigate(authUser.role === 'admin' ? '/admin' : '/dashboard');
     } else {
       setErrorShake(true);
       setTimeout(() => setErrorShake(false), 500); // reset shake animation
@@ -28,13 +30,21 @@ export default function LoginPage() {
   };
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
-    const success = await googleLogin(credentialResponse.credential);
-    if (success) {
-      navigate('/dashboard');
+    const authUser = await googleLogin(credentialResponse.credential);
+    if (authUser) {
+      navigate(authUser.role === 'admin' ? '/admin' : '/dashboard');
     } else {
       toast.error('Google Sign In Failed');
     }
   };
+
+  useEffect(() => {
+    const stateMessage = (location.state as any)?.message;
+    if (stateMessage) {
+      setInfoMessage(stateMessage);
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   return (
     <div className="flex-1 flex w-full relative z-10 min-h-[calc(100vh-64px)] overflow-hidden">
@@ -63,6 +73,12 @@ export default function LoginPage() {
               <h2 className="text-3xl font-bold text-white tracking-tight mb-2">Log In</h2>
               <p className="text-gray-400 text-sm">Sign in securely to your account</p>
             </div>
+
+            {infoMessage && (
+              <div className="mb-6 rounded-3xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-100">
+                {infoMessage}
+              </div>
+            )}
 
             <motion.form 
               onSubmit={handleSubmit} 

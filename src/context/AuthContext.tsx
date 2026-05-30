@@ -39,17 +39,17 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data);
       localStorage.setItem('user', JSON.stringify(res.data));
       toast.success('Logged in successfully');
-      return true;
+      return res.data;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed');
-      return false;
+      return null;
     }
   };
 
   const register = async (name, email, password) => {
     try {
       await api.post('/auth/register', { name, email, password });
-      toast.success('Registered. Please verify your email before logging in.');
+      toast.success('Registered successfully. Check your email and verify before logging in.');
       return true;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed');
@@ -63,10 +63,10 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data);
       localStorage.setItem('user', JSON.stringify(res.data));
       toast.success('Logged in with Google');
-      return true;
+      return res.data;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Google Login failed. Make sure your CLIENT_ID is configured.');
-      return false;
+      return null;
     }
   };
 
