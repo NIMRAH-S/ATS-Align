@@ -2,7 +2,6 @@
 
 ResumePilot is a state-of-the-art career management platform designed to help users land their dream jobs. It combines AI-powered document generation with sophisticated tracking tools and a robust administrative backend.
 
-![Banner](https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6)
 
 ## ✨ Core Features
 
@@ -56,10 +55,10 @@ ResumePilot is a state-of-the-art career management platform designed to help us
    Create a `.env` file in the root directory and add the following:
    ```env
    PORT=3000
-   MONGO_URI="your_mongodb_connection_string"
-   JWT_SECRET="your_jwt_secret"
+   MONGO_URI="mongodb+srv://nimrahshahid744_db_user:f16wqFmHOdqdS4YP@cluster0.86ihpid.mongodb.net/?appName=Cluster0"
+   JWT_SECRET="nimrah_super_secure_2026"
    GEMINI_API_KEY="your_gemini_api_key"
-   GOOGLE_CLIENT_ID="your_google_client_id"
+   GOOGLE_CLIENT_ID="623540221648-r4ac8s5kesafv8c2lj02n8f1071i7ski.apps.googleusercontent.com"
    ```
 
 4. **Initialize Admin Account (Optional):**
