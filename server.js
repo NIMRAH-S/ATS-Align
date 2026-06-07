@@ -190,6 +190,34 @@ if (process.env.EMAIL_VERIFICATION_REQUIRED === 'true') {
 //   });
 // }
 
+// const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL;
+
+// if (!isProduction) {
+//   import("vite").then(async ({ createServer: createViteServer }) => {
+//     const vite = await createViteServer({
+//       server: { middlewareMode: true },
+//       appType: "spa",
+//     });
+//     app.use(vite.middlewares);
+//     app.listen(PORT, "0.0.0.0", () => {
+//       console.log(`Development server running on http://localhost:${PORT}`);
+//     });
+//   }).catch(console.error);
+// } else {
+//   // Production — serve dist/ (works both on Vercel and self-hosted)
+//   const distPath = path.join(__dirname, 'dist');
+//   app.use(express.static(distPath));
+//   app.get('*', (req, res) => {
+//     res.sendFile(path.join(distPath, 'index.html'));
+//   });
+
+//   if (!process.env.VERCEL) {
+//     app.listen(PORT, "0.0.0.0", () => {
+//       console.log(`Production server running on http://localhost:${PORT}`);
+//     });
+//   }
+// }
+
 const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL;
 
 if (!isProduction) {
