@@ -154,30 +154,64 @@ if (process.env.EMAIL_VERIFICATION_REQUIRED === 'true') {
   }).catch(console.error);
 }
 
+// const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL;
+
+// if (!isProduction) {
+//   // Vite dev server middleware
+//   import("vite").then(async ({ createServer: createViteServer }) => {
+//     const vite = await createViteServer({
+//       server: { middlewareMode: true },
+//       appType: "spa",
+//     });
+//     app.use(vite.middlewares);
+
+//     app.listen(PORT, "0.0.0.0", () => {
+//       console.log(`Development server running on http://localhost:${PORT}`);
+//     });
+//   }).catch(console.error);
+// } else {
+//   // Production: serve built static files (when not on Vercel serverless)
+//   // if (!process.env.VERCEL) {
+//   //   const distPath = path.join(__dirname, 'dist');
+//   //   app.use(express.static(distPath));
+//   //   app.get('*', (req, res) => {
+//   //     res.sendFile(path.join(distPath, 'index.html'));
+//   //   });
+
+//   //   app.listen(PORT, "0.0.0.0", () => {
+//   //     console.log(`Production server running on http://localhost:${PORT}`);
+//   //   });
+//   // }
+//   // Serve static files in production (including on Vercel)
+//   const distPath = path.join(__dirname, 'dist');
+//   app.use(express.static(distPath));
+//   app.get('*', (req, res) => {
+//     res.sendFile(path.join(distPath, 'index.html'));
+//   });
+// }
+
 const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL;
 
 if (!isProduction) {
-  // Vite dev server middleware
   import("vite").then(async ({ createServer: createViteServer }) => {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
-
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Development server running on http://localhost:${PORT}`);
     });
   }).catch(console.error);
 } else {
-  // Production: serve built static files (when not on Vercel serverless)
-  if (!process.env.VERCEL) {
-    const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+  // Production — serve dist/ (works both on Vercel and self-hosted)
+  const distPath = path.join(__dirname, 'dist');
+  app.use(express.static(distPath));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
 
+  if (!process.env.VERCEL) {
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Production server running on http://localhost:${PORT}`);
     });
