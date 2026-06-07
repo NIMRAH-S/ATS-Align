@@ -1,6 +1,6 @@
 import express from 'express';
-import { saveAIHistory, getAIHistory, generateCoverLetter, generateATSScore, tailorResume } from '../backend/config/controllers/aiController.js';
-import { protect } from '../backend/config/middleware/authMiddleware.js';
+import { saveAIHistory, getAIHistory, generateCoverLetter, generateATSScore, tailorResume } from '../controllers/aiController.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 

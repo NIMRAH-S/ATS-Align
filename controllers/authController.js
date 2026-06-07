@@ -1,9 +1,9 @@
-import User from '../../models/User.js';
+import User from '../models/User.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
-import { sendEmail, isEmailTransportConfigured } from '../mailer.js';
+import { sendEmail, isEmailTransportConfigured } from '../config/mailer.js';
 
 console.log('GOOGLE_CLIENT_ID loaded:', !!process.env.GOOGLE_CLIENT_ID);
 

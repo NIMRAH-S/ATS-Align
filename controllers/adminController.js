@@ -1,6 +1,6 @@
-import User from '../../models/User.js';
-import Resume from '../../models/Resume.js';
-import JobApplication from '../../models/JobApplication.js';
+import User from '../models/User.js';
+import Resume from '../models/Resume.js';
+import JobApplication from '../models/JobApplication.js';
 
 // @desc    Get platform statistics
 // @route   GET /api/admin/stats

@@ -1,6 +1,6 @@
 import express from 'express';
-import { getResumes, getResume, createResume, updateResume, deleteResume, duplicateResume } from '../backend/config/controllers/resumeController.js';
-import { protect } from '../backend/config/middleware/authMiddleware.js';
+import { getResumes, getResume, createResume, updateResume, deleteResume, duplicateResume } from '../controllers/resumeController.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 

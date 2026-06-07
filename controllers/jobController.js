@@ -1,5 +1,5 @@
-import JobApplication from '../../models/JobApplication.js';
-import Resume from '../../models/Resume.js'; // Ensure Resume is registered for populate
+import JobApplication from '../models/JobApplication.js';
+import Resume from '../models/Resume.js'; // Ensure Resume is registered for populate
 
 // @desc    Get user job applications
 // @route   GET /api/jobs

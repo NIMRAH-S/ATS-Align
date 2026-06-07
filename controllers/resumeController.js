@@ -1,5 +1,5 @@
-import Resume from '../../models/Resume.js';
-import User from '../../models/User.js';
+import Resume from '../models/Resume.js';
+import User from '../models/User.js';
 
 // @desc    Get user resumes
 // @route   GET /api/resumes

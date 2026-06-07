@@ -1,6 +1,6 @@
 import express from 'express';
-import { getStats, getRecentUsers, updateUserPlan, restrictUser, unrestrictUser, deleteUser } from '../backend/config/controllers/adminController.js';
-import { protect, admin } from '../backend/config/middleware/authMiddleware.js';
+import { getStats, getRecentUsers, updateUserPlan, restrictUser, unrestrictUser, deleteUser } from '../controllers/adminController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 

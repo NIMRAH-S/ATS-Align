@@ -20,6 +20,7 @@ import ResumePreview from './pages/ResumePreview';
 import CoverLetterGenerator from './pages/CoverLetterGenerator';
 import CustomCursor from './components/CustomCursor';
 import ThreeDBackground from './components/ThreeDBackground';
+import AtsScanPage from './pages/AtsScanPage';
 
 // To animate page transitions, we need an inner component that uses the location
 function AnimatedRoutes() {
@@ -63,6 +64,10 @@ function AnimatedRoutes() {
         <Route 
           path="/cover-letter" 
           element={<ProtectedRoute><PageWrapper><CoverLetterGenerator /></PageWrapper></ProtectedRoute>} 
+        />
+        <Route 
+          path="/ats-scan" 
+          element={<ProtectedRoute><PageWrapper><AtsScanPage /></PageWrapper></ProtectedRoute>} 
         />
         <Route 
           path="/admin" 

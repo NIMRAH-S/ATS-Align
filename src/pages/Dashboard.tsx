@@ -127,6 +127,10 @@ export default function Dashboard() {
           <p className="text-gray-300 font-medium">You have <span className="text-[#f59e0b] font-bold">{jobs.filter(j => j.status === 'Interview').length}</span> interviews pending this week. Let's get you hired.</p>
         </div>
         <div className="flex items-center gap-4 relative z-10">
+          <MagneticButton to="/ats-scan" className="glass-card px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-white/10 transition-colors border-white/20">
+            <Sparkles size={16} className="text-[#8b5cf6]" />
+            <span>Direct ATS Scan</span>
+          </MagneticButton>
           <MagneticButton to="/jobs" className="glass-card px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-white/10 transition-colors border-white/20">
             <span>Job Tracker</span>
           </MagneticButton>

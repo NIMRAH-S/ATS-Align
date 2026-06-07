@@ -27,6 +27,7 @@ export default function Navbar() {
   const baseLinks = [
     { name: 'Dashboard', path: '/dashboard' },
     { name: 'New Resume', path: '/resume/builder' },
+    { name: 'ATS Scan', path: '/ats-scan' },
     { name: 'Job Tracker', path: '/jobs' },
     { name: 'Cover Letter', path: '/cover-letter' }
   ];
