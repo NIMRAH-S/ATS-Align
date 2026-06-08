@@ -1,11 +1,12 @@
 {
   "version": 2,
+  "buildCommand": "npm run build",
   "builds": [
     {
       "src": "server.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["dist/**", "dist/assets/**"]
+        "includeFiles": ["dist/**"]
       }
     }
   ],
