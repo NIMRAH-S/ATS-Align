@@ -3,7 +3,6 @@
 
 @theme {
   --font-sans: "Inter", "Poppins", ui-sans-serif, system-ui, sans-serif;
-  
   --color-brand-navy: #0f172a;
   --color-brand-blue: #3b82f6;
   --color-brand-purple: #8b5cf6;
@@ -14,16 +13,8 @@
 @layer base {
   body {
     @apply bg-[#0f172a] text-white font-sans antialiased overflow-x-hidden;
-    /* Hide default cursor on desktop to replace with custom mouse */
-  }
-
-  @media (pointer: fine) {
-    body {
-      cursor: none;
-    }
-    a, button, input, select, textarea {
-      cursor: none !important;
-    }
+    /* Issue 1 FIX: Normal cursor restored */
+    cursor: auto;
   }
 }
 
@@ -57,53 +48,16 @@
 }
 
 /* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #0f172a;
-}
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
-}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
 
-/* Base styles for progress bar and AOS */
-#nprogress .bar {
-  background: #3b82f6 !important;
-  height: 3px !important;
-}
+#nprogress .bar { background: #3b82f6 !important; height: 3px !important; }
 
-/* Page transitions styling */
-.page-transition-enter {
-  opacity: 0;
-  transform: translateX(100%);
-}
-.page-transition-enter-active {
-  opacity: 1;
-  transform: translateX(0);
-  transition: opacity 400ms, transform 400ms;
-}
-.page-transition-exit {
-  opacity: 1;
-  transform: translateX(0);
-}
-.page-transition-exit-active {
-  opacity: 0;
-  transform: translateX(-100%);
-  transition: opacity 400ms, transform 400ms;
-}
-
-/* Print Styles for Perfect PDF Export */
+/* Print Styles */
 @media print {
-  @page {
-    margin: 0;
-    size: a4 portrait;
-  }
-  
+  @page { margin: 0; size: a4 portrait; }
   body, html {
     background: #ffffff !important;
     color: #000000 !important;
@@ -112,17 +66,8 @@
     height: 100% !important;
     overflow: visible !important;
   }
-
-  /* Hide everything by default for print */
-  body * {
-    visibility: hidden;
-  }
-
-  /* Only show the resume container and its children */
-  #resume-print-container, #resume-print-container * {
-    visibility: visible;
-  }
-
+  body * { visibility: hidden; }
+  #resume-print-container, #resume-print-container * { visibility: visible; }
   #resume-print-container {
     position: absolute;
     left: 0;
@@ -135,8 +80,6 @@
     box-shadow: none !important;
     border: none !important;
   }
-
-  /* Force background colors and gradients to print */
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;

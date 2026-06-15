@@ -60,7 +60,7 @@ export default function Dashboard() {
         const resumesRes = await api.get('/resumes');
         const jobsRes = await api.get('/jobs');
         const aiRes = await api.get('/ai/history');
-        
+
         setResumes(resumesRes.data);
         setJobs(jobsRes.data);
         setAiUsage(aiRes.data.length);
@@ -114,14 +114,14 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
-      <motion.header 
+      <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="flex flex-col md:flex-row md:justify-between md:items-end mb-10 gap-6 glass-card p-8 rounded-3xl relative overflow-hidden"
       >
         {/* Animated Gradient Background */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#3b82f6]/20 via-[#8b5cf6]/20 to-[#f59e0b]/20 opacity-50 animate-pulse mix-blend-overlay pointer-events-none" style={{ animationDuration: '4s' }} />
-        
+
         <div className="flex flex-col relative z-10">
           <h2 className="text-3xl font-extrabold text-white tracking-tight mb-2">Welcome back, {user?.name.split(' ')[0]} ✨</h2>
           <p className="text-gray-300 font-medium">You have <span className="text-[#f59e0b] font-bold">{jobs.filter(j => j.status === 'Interview').length}</span> interviews pending this week. Let's get you hired.</p>
@@ -141,7 +141,7 @@ export default function Dashboard() {
         </div>
       </motion.header>
 
-      <motion.div 
+      <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="show"
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Resumes Section */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
@@ -178,7 +178,7 @@ export default function Dashboard() {
               <Plus size={16} /> New
             </MagneticButton>
           </div>
-          
+
           {resumes.length === 0 ? (
             <div className="bg-[#1e293b]/50 p-10 rounded-2xl border border-dashed border-white/20 text-center flex-1 flex flex-col justify-center items-center backdrop-blur-sm">
               <FileText size={48} className="text-gray-500 mb-4" />
@@ -193,10 +193,11 @@ export default function Dashboard() {
               <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid sm:grid-cols-2 gap-4">
                 {resumes.map(resume => (
                   <motion.div key={resume._id} variants={itemVariants}>
-                    <ResumeCard 
-                      resume={resume} 
-                      onDeleted={(id: string) => setResumes(resumes.filter(r => r._id !== id))} 
+                    <ResumeCard
+                      resume={resume}
+                      onDeleted={(id: string) => setResumes(resumes.filter(r => r._id !== id))}
                       onDuplicated={(newResume: any) => setResumes([newResume, ...resumes])}
+                      onRenamed={(updatedResume: any) => setResumes(resumes.map(r => r._id === updatedResume._id ? updatedResume : r))}
                     />
                   </motion.div>
                 ))}
@@ -206,7 +207,7 @@ export default function Dashboard() {
         </motion.div>
 
         {/* Recent Jobs Section */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.4 }}
@@ -238,7 +239,7 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-4">
                 {recentJobs.map((job, i) => (
-                  <motion.div 
+                  <motion.div
                     key={job._id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -248,13 +249,12 @@ export default function Dashboard() {
                     <div className="absolute top-0 left-0 w-1 h-full bg-[#3b82f6] opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="flex justify-between items-start mb-2">
                       <span className="text-sm font-bold text-white tracking-wide">{job.company}</span>
-                      <span className={`text-[10px] px-2.5 py-1 rounded-md font-black tracking-wider uppercase border ${
-                        job.status === 'Applied' ? 'bg-[#3b82f6]/20 text-[#60a5fa] border-[#3b82f6]/30' :
-                        job.status === 'Interview' ? 'bg-[#f59e0b]/20 text-[#fcd34d] border-[#f59e0b]/30' :
-                        job.status === 'Offer' ? 'bg-[#10b981]/20 text-[#34d399] border-[#10b981]/30' :
-                        job.status === 'Rejected' ? 'bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/30' :
-                        'bg-white/10 text-white border-white/20'
-                      }`}>
+                      <span className={`text-[10px] px-2.5 py-1 rounded-md font-black tracking-wider uppercase border ${job.status === 'Applied' ? 'bg-[#3b82f6]/20 text-[#60a5fa] border-[#3b82f6]/30' :
+                          job.status === 'Interview' ? 'bg-[#f59e0b]/20 text-[#fcd34d] border-[#f59e0b]/30' :
+                            job.status === 'Offer' ? 'bg-[#10b981]/20 text-[#34d399] border-[#10b981]/30' :
+                              job.status === 'Rejected' ? 'bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/30' :
+                                'bg-white/10 text-white border-white/20'
+                        }`}>
                         {job.status}
                       </span>
                     </div>

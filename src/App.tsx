@@ -18,7 +18,7 @@ import JobTracker from './pages/JobTracker';
 import Profile from './pages/Profile';
 import ResumePreview from './pages/ResumePreview';
 import CoverLetterGenerator from './pages/CoverLetterGenerator';
-import CustomCursor from './components/CustomCursor';
+// import CustomCursor from './components/CustomCursor';
 import ThreeDBackground from './components/ThreeDBackground';
 import AtsScanPage from './pages/AtsScanPage';
 
@@ -117,7 +117,7 @@ export default function App() {
       <ThreeDBackground className="fixed" />
       <div className="fixed inset-0 bg-grid-pattern pointer-events-none z-0 opacity-40 mix-blend-overlay" />
       
-      <CustomCursor />
+      {/* <CustomCursor /> */}
       <ScrollProgressBar />
       
       <Toaster 
